@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Backline, archive du son rock</title>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;900&family=Schibsted+Grotesk:wght@400;600&family=Spline+Sans+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--p:#e9ebe6;--i:#14161a;--m:#565b62;--a:#2236c9;--l:#14161a2e}
+*{box-sizing:border-box;margin:0}
+body{background:var(--p);color:var(--i);font:16px/1.55 "Schibsted Grotesk",system-ui,sans-serif;padding:0 clamp(16px,4vw,56px) 64px}
+h1,h2,h3,.nom{font-family:"Big Shoulders Display",Impact,sans-serif;line-height:.95}
+header{padding:40px 0 24px;border-bottom:8px solid var(--i);display:flex;flex-wrap:wrap;gap:16px;align-items:end;justify-content:space-between}
+h1{font-size:clamp(72px,17vw,210px);font-weight:900}
+header p{max-width:34ch}
+input,select,button{font:inherit;color:inherit;background:transparent;border:0;border-bottom:1px solid var(--i);border-radius:0;padding:10px 0}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--a);outline-offset:2px}
+#q{width:100%;font-size:clamp(20px,3vw,32px);padding:20px 0}
+.filtres{display:flex;flex-wrap:wrap;gap:12px 28px;margin:12px 0 40px}
+.ligne{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) auto;gap:24px;align-items:baseline;width:100%;text-align:left;padding:18px 0;border-bottom:1px solid var(--l)}
+.nom{font-size:clamp(34px,6vw,68px);font-weight:600}
+.ligne:hover,.ligne:hover .an{color:var(--a)}
+.an,.mono{font:500 13px "Spline Sans Mono",monospace;color:var(--m)}
+.wiki{margin-top:24px;padding:14px 24px;background:var(--a);color:#fff;border:0}
+#vide{padding:32px 0}
+dialog{margin:0 0 0 auto;width:min(760px,100%);height:100%;max-height:100%;max-width:100%;border:0;border-left:8px solid var(--a);background:var(--p);color:var(--i);padding:24px clamp(18px,4vw,48px) 64px;overflow-y:auto}
+dialog::backdrop{background:#14161ab3}
+dialog h2{font-size:clamp(48px,9vw,96px);font-weight:900;margin:16px 0;overflow-wrap:anywhere}
+.intro{font-size:18px;margin:12px 0 32px}
+article{border-top:3px solid var(--i);padding:14px 0 30px}
+h3{font-size:32px;font-weight:600;display:flex;justify-content:space-between;gap:16px}
+.chaine{margin-top:12px;border-left:2px solid var(--a)}
+.chaine div{display:grid;grid-template-columns:90px 1fr;gap:12px;padding:8px 0 8px 16px;position:relative}
+.chaine div:before{content:"";position:absolute;left:-6px;top:15px;width:10px;height:10px;border-radius:50%;background:var(--a)}
+.chaine b{font-weight:600}
+.chaine span{font:14px/1.6 "Spline Sans Mono",monospace}
+.nd{color:var(--m)}
+a{color:var(--a)}
+li{margin:0 0 6px}
+ul{padding-left:18px}
+@media(max-width:620px){.ligne{grid-template-columns:1fr auto;gap:4px 12px}.ligne .genre{grid-row:2}.chaine div{grid-template-columns:1fr;gap:0}}
+</style>
+</head>
+<body>
+<header><h1>Backline</h1><p>Archive du son rock : les disques, puis les guitares, les effets et les amplis qu’on y entend.</p></header>
+<main>
+<input id="q" type="search" placeholder="Un groupe, un guitariste, un album, une pédale…" aria-label="Rechercher">
+<div class="filtres">
+<select id="type" aria-label="Type"><option value="">Groupes et guitaristes</option><option value="g">Groupes</option><option value="s">Guitaristes</option></select>
+<select id="genre" aria-label="Genre"><option value="">Tous les genres</option></select>
+<select id="cat" aria-label="Type de matériel"><option value="">Tout le matériel</option><option value="2">Guitares</option><option value="4">Amplis</option><option value="3">Effets et pédales</option></select>
+<select id="item" aria-label="Modèle" hidden></select>
+</div>
+<div id="liste"></div>
+<div id="vide"></div>
+<p class="mono">Catalogue de départ : sélection indicative rédigée à la main, non exhaustive et à recouper. Recherche libre : Wikipédia, texte sous licence CC BY-SA.</p>
+</main>
+<dialog id="fiche"><form method="dialog"><button>Fermer la fiche</button></form><div id="contenu"></div></dialog>
+<script>
+// [nom, type, genre, présentation, albums[[titre, année, guitares, effets, amplis]]]
+const C=[
+["Jimi Hendrix","s","Blues rock","Il a fait du larsen et des effets une partie de l’écriture.",[
+["Are You Experienced",1967,"Fender Stratocaster","Fuzz Face, Octavia","Marshall"],
+["Axis: Bold as Love",1967,"Fender Stratocaster","Wah Vox, fuzz","Marshall"],
+["Electric Ladyland",1968,"Fender Stratocaster, Gibson Flying V","Wah, fuzz","Marshall"]]],
+["Led Zeppelin","g","Hard rock","Jimmy Page à la guitare : couches, dynamique et riffs.",[
+["Led Zeppelin",1969,"Fender Telecaster","Tone Bender, Echoplex, wah","Supro"],
+["Led Zeppelin IV",1971,"Gibson Les Paul, Fender Telecaster","",""],
+["Physical Graffiti",1975,"Gibson Les Paul, Danelectro","",""]]],
+["Black Sabbath","g","Metal","Tony Iommi pose les fondations du riff lourd.",[
+["Paranoid",1970,"Gibson SG","Treble booster","Laney"],
+["Master of Reality",1971,"Gibson SG","","Laney"]]],
+["Pink Floyd","g","Progressif","David Gilmour : espace, sustain et échos.",[
+["The Dark Side of the Moon",1973,"Fender Stratocaster","Fuzz Face, Uni-Vibe, Binson Echorec","Hiwatt"],
+["Wish You Were Here",1975,"Fender Stratocaster","Uni-Vibe, delay","Hiwatt"],
+["The Wall",1979,"Fender Stratocaster, Gibson Les Paul","Big Muff, Electric Mistress, delay","Hiwatt"]]],
+["Queen","g","Hard rock","Brian May empile les guitares comme un orchestre.",[
+["Sheer Heart Attack",1974,"Red Special","Treble booster, écho","Vox AC30"],
+["A Night at the Opera",1975,"Red Special","Treble booster","Vox AC30, Deacy Amp"]]],
+["Van Halen","g","Hard rock","Eddie Van Halen popularise le tapping à grande échelle.",[
+["Van Halen",1978,"Frankenstrat","MXR Phase 90, Echoplex","Marshall Super Lead"],
+["1984",1984,"Frankenstrat, Kramer","","Marshall"]]],
+["AC/DC","g","Hard rock","Angus et Malcolm Young : peu de gain, beaucoup d’attaque.",[
+["Highway to Hell",1979,"Gibson SG, Gretsch Firebird","","Marshall"],
+["Back in Black",1980,"Gibson SG, Gretsch Firebird","","Marshall"]]],
+["Stevie Ray Vaughan","s","Blues rock","Cordes épaisses et attaque puissante au service du blues texan.",[
+["Texas Flood",1983,"Fender Stratocaster « Number One »","","Dumble"],
+["Couldn’t Stand the Weather",1984,"Fender Stratocaster","Ibanez Tube Screamer","Fender"]]],
+["Metallica","g","Metal","James Hetfield et Kirk Hammett : précision rythmique.",[
+["Master of Puppets",1986,"Gibson Flying V, Jackson","","Mesa/Boogie Mark IIC+"],
+["Metallica",1991,"ESP","","Mesa/Boogie"]]],
+["Nirvana","g","Grunge","Kurt Cobain : couplets clairs, refrains saturés.",[
+["Bleach",1989,"Univox Hi-Flier","Boss DS-1",""],
+["Nevermind",1991,"Fender Mustang, Jaguar, Stratocaster","Boss DS-1, EHX Small Clone","Mesa/Boogie (préampli)"],
+["In Utero",1993,"Fender Mustang, Jaguar","Boss DS-2, EHX Small Clone, EHX Echo Flanger","Fender Quad Reverb"]]],
+["Rage Against the Machine","g","Alternatif","Tom Morello transforme la guitare en platine de DJ.",[
+["Rage Against the Machine",1992,"« Arm the Homeless »","DigiTech Whammy, wah, delay Boss","Marshall JCM800"]]],
+["Radiohead","g","Alternatif","Jonny Greenwood et Ed O’Brien : textures et ruptures.",[
+["The Bends",1995,"Fender Telecaster Plus","DigiTech Whammy, Marshall Shredmaster","Fender, Vox AC30"],
+["OK Computer",1997,"Fender Telecaster Plus, Starcaster","Whammy, Shredmaster, delay","Fender, Vox AC30"]]],
+["The White Stripes","g","Alternatif","Jack White : deux personnes, un volume énorme.",[
+["Elephant",2003,"Airline","DigiTech Whammy, Big Muff","Silvertone, Fender Twin"]]]];
+
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const norm=s=>String(s).toLowerCase().normalize("NFD").replace(/\p{M}/gu,"");
+const CAT=[["Guitare",2],["Effets",3],["Ampli",4]];
+[...new Set(C.map(a=>a[2]))].sort().forEach(g=>$("#genre").add(new Option(g,g)));
+
+function filtrer(){
+  const q=norm($("#q").value.trim()),t=$("#type").value,g=$("#genre").value,k=$("#cat").value,m=$("#item").value;
+  const r=C.filter(a=>(!t||a[1]===t)&&(!g||a[2]===g)&&(!k||a[4].some(d=>d[k]&&(!m||d[k].split(", ").includes(m))))&&norm([a[0],a[3],...a[4].flat()].join(" ")).includes(q));
+  $("#liste").innerHTML=r.map(a=>`<button class="ligne" data-i="${C.indexOf(a)}"><span class="nom">${esc(a[0])}</span><span class="genre">${a[1]==="g"?"Groupe":"Guitariste"}, ${a[2].toLowerCase()}</span><span class="an">${a[4][0][1]}–${a[4].at(-1)[1]}</span></button>`).join("");
+  $("#vide").innerHTML=(r.length?"":"<p>Aucun résultat dans le catalogue de départ avec ces critères.</p>")+($("#q").value.trim()?`<button class="wiki">Chercher « ${esc($("#q").value.trim())} » sur Wikipédia</button>`:"");
+}
+$("#cat").onchange=()=>{
+  const k=$("#cat").value,s=$("#item");
+  s.hidden=!k;s.length=0;
+  if(k){s.add(new Option("Tous les modèles",""));[...new Set(C.flatMap(a=>a[4].flatMap(d=>d[k]?d[k].split(", "):[])))].sort().forEach(x=>s.add(new Option(x,x)))}
+  filtrer();
+};
+["#q","#type","#genre","#item"].forEach(s=>$(s).oninput=filtrer);
+$("#q").onkeydown=e=>{if(e.key==="Enter"&&e.target.value.trim())chercher(e.target.value.trim())};
+
+let jeton=0;
+function ouvrir(html){$("#contenu").innerHTML=html;const d=$("#fiche");if(!d.open)d.showModal();d.scrollTop=0}
+$("#fiche").onclose=()=>jeton++;
+const chaine=(vals,vide)=>`<div class="chaine">${CAT.map(([n],i)=>`<div><b>${n}</b>${vals[i]?`<span>${vals[i]}</span>`:`<span class="nd">${vide}</span>`}</div>`).join("")}</div>`;
+const disque=(t,an,vals,vide)=>`<article><h3><span>${esc(t)}</span><span class="an">${an}</span></h3>${chaine(vals,vide)}</article>`;
+$("#liste").onclick=e=>{
+  const b=e.target.closest(".ligne");if(!b)return;
+  const a=C[b.dataset.i];jeton++;
+  ouvrir(`<h2>${esc(a[0])}</h2><p class="intro">${esc(a[3])}</p>${a[4].map(d=>disque(d[0],d[1],CAT.map(([,k])=>esc(d[k])),"Non documenté dans ce catalogue")).join("")}<button class="wiki" data-q="${esc(a[0])}">Compléter avec Wikipédia</button>`);
+};
+document.addEventListener("click",e=>{const b=e.target.closest(".wiki");if(b)chercher(b.dataset.q||$("#q").value.trim())});
+
+async function api(lang,p){
+  const r=await fetch(`https://${lang}.wikipedia.org/w/api.php?`+new URLSearchParams({action:"query",format:"json",formatversion:2,origin:"*",...p}));
+  if(!r.ok)throw Error(r.status);
+  return r.json();
+}
+const page=async(lang,titre)=>(await api(lang,{titles:titre,redirects:1,prop:"extracts|langlinks",explaintext:1,lllang:lang==="fr"?"en":"fr"})).query.pages[0];
+const MUSIQUE=/groupe de|guitarist|musicien|chanteu|rock|metal|band|musician|singer/i;
+async function trouver(lang,q){
+  const s=(await api(lang,{list:"search",srsearch:q+(lang==="fr"?" musique":" music"),srlimit:5})).query.search;
+  s.sort((a,b)=>norm(b.title).startsWith(norm(q))-norm(a.title).startsWith(norm(q)));
+  for(const x of s){const p=await page(lang,x.title);if(MUSIQUE.test((p.extract||"").slice(0,600)))return{...p,lang}}
+}
+// Seuls les noms de matériel reconnus sont extraits (guitares, effets, amplis)
+const RX=[
+ /\b(?:(?:Fender|Gibson) )?(?:Stratocaster|Telecaster|Jazzmaster|Les Paul|Flying V|Firebird)\b|\bFender (?:Jaguar|Mustang)\b|\bGibson (?:SG|ES-?\d{3}|Explorer)\b|\bRickenbacker(?: \d{3})?|\bGretsch(?: White Falcon)?|\bEpiphone (?:Casino|Sheraton)|\bDanelectro\b|\bRed Special\b/g,
+ /Big Muff|Fuzz Face|Tone Bender|Tube Screamer|Uni-?Vibe|Octavia\b|Whammy|Echoplex|Echorec|Electric Mistress|Small Clone|Phase 90|Shredmaster|\bBoss [A-Z]{2}-?\d+|\bfuzz\b|\bwah(?:-wah)?\b|talk ?box|\bflanger\b|\bphaser\b|\boverdrive\b/gi,
+ /Marshall (?:Super Lead|Plexi|JCM ?\d+)|(?:amplis?|amplificateurs?) (?:Marshall|Fender|Vox|Hiwatt|Orange|Laney)|(?:Marshall|Fender|Orange) (?:amplifiers?|amps?|stacks?)\b|Twin Reverb|Quad Reverb|Deluxe Reverb|Bassman|Vox AC ?30|\bAC30\b|Hiwatt|Mesa.Boogie|Dumble|Laney|Supro|Roland JC-?120/gi];
+const materiel=texte=>RX.map(rx=>[...new Map((texte.match(rx)||[]).map(x=>[x.toLowerCase(),x])).values()]);
+const fusion=listes=>RX.map((_,i)=>[...new Map(listes.flatMap(l=>l[i]).map(x=>[x.toLowerCase(),x])).values()]);
+const fiches=m=>m.map(v=>esc(v.join(", ")));
+function analyser(p){
+  const albums=[],guitaristes=[];let titres=[];
+  for(const l of p.extract.split("\n")){
+    const h=l.match(/^(=+)\s*(.+?)\s*=+$/);
+    if(h){titres=titres.slice(0,h[1].length-2);titres[h[1].length-2]=h[2];continue}
+    const ch=titres.join(" "),an=l.match(/\b(19[5-9]\d|20[0-2]\d)\b/);
+    if(/discograph|albums/i.test(ch)&&!/single|compil|live|public|vidéo|video|DVD|EP\b/i.test(ch)&&an&&l.length<110){
+      const t=l.replace(/\(?\b(19|20)\d\d\b\)?/,"").replace(/^[\s:,–—-]+|[\s:,–—(-]+$/g,"").trim();
+      if(t.length>1&&!albums.some(a=>a.t===t))albums.push({t,an:an[0]});
+    } else if(/membre|member|line.?up|composition|formation|musicien/i.test(ch)&&/guitar/i.test(l)){
+      const nom=l.split(/\s*(?:[:–—(,]| - )/)[0].trim();
+      if(/^\S+( \S+){1,3}$/.test(nom))guitaristes.push(nom);
+    }
+  }
+  return{albums,guitaristes};
+}
+// Page de l'album : acceptée seulement si elle parle d'un album de cet artiste
+async function pageAlbum(lang,titre,artiste){
+  for(const t of [titre+" (album)",titre]){
+    const p=await page(lang,t),debut=norm((p.extract||"").slice(0,700));
+    if(debut.includes("album")&&debut.includes(norm(artiste)))return{...p,lang};
+  }
+}
+const lien=x=>`<a target="_blank" rel="noopener" href="https://${x.lang}.wikipedia.org/wiki/${encodeURIComponent(x.title)}">${esc(x.title)} (${x.lang})</a>`;
+async function chercher(q){
+  const n=++jeton;
+  ouvrir(`<h2>${esc(q)}</h2><p role="status">Lecture de Wikipédia : artiste, albums, guitaristes…</p>`);
+  try{
+    let p=await trouver("fr",q),autre;
+    if(p){const l=p.langlinks?.[0];if(l)autre={...await page("en",l.title),lang:"en"}}
+    else p=await trouver("en",q);
+    if(n!==jeton)return;
+    if(!p)return ouvrir(`<h2>${esc(q)}</h2><p>Aucune page musicale trouvée. Vérifiez l’orthographe ou essayez le nom complet.</p>`);
+    const pages=[p,autre].filter(Boolean),res=pages.map(analyser);
+    const albums=(res.find(r=>r.albums.length)||res[0]).albums.slice(0,12);
+    const artiste=p.title.replace(/\s*\(.*\)$/,"");
+    const noms=[...new Set(res.flatMap(r=>r.guitaristes))].slice(0,3);
+    const membres=(await Promise.all(noms.map(async nom=>{
+      for(const x of pages){const m=await page(x.lang,nom).catch(()=>null);if(m?.extract&&/guitar/i.test(m.extract.slice(0,700)))return{...m,lang:x.lang}}
+    }))).filter(Boolean);
+    const disques=await Promise.all(albums.map(async a=>{
+      const sources=(await Promise.all(pages.map(x=>pageAlbum(x.lang,a.t,artiste).catch(()=>null)))).filter(Boolean);
+      return{...a,sources,m:fusion(sources.map(x=>materiel(x.extract)))};
+    }));
+    if(n!==jeton)return;
+    const general=fusion([...pages,...membres].map(x=>materiel(x.extract)));
+    ouvrir(`<h2>${esc(p.title)}</h2><p class="intro">${esc(p.extract.split("\n==")[0].split(/(?<=\.)\s+/).slice(0,2).join(" "))}</p>
+    ${disque("Matériel de l’artiste","",fiches(general),"Non documenté sur Wikipédia")}
+    ${disques.map(a=>disque(a.t,a.an,fiches(a.m),"Non documenté sur Wikipédia")+(a.sources.length?`<p class="mono">Source : ${a.sources.map(lien).join(", ")}</p><br>`:"")).join("")||"<p>Discographie non extraite automatiquement.</p>"}
+    <p class="mono">Matériel repéré automatiquement, à vérifier. Sources : ${[...pages,...membres].map(lien).join(", ")}</p>`);
+  }catch(e){
+    if(n===jeton)ouvrir(`<h2>${esc(q)}</h2><p>Wikipédia est injoignable. Vérifiez la connexion puis réessayez.</p><button class="wiki" data-q="${esc(q)}">Réessayer</button>`);
+  }
+}
+filtrer();
+</script>
+</body>
+</html>
